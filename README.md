@@ -51,6 +51,15 @@ Create polylines made of straight or curved segments.
 - **Re-link handles:** Double-click the point to snap handles back together.
 - **Select multiple points:** Hold `Ctrl`, `Shift` (or `Command` on Mac) while clicking a point to add it to the selection.
 
+### 4. Freehand
+
+Press, draw, and release.
+
+- **Closed shape:** Return to the start before you release. This creates a polygon.
+- **Open path:** Release anywhere else. You can edit the result like any other path.
+
+Freehand always draws by dragging, even if `drawingMode` is set to `click`. Points that make no visible difference are removed, depending on the zoom level: zoom in to draw finer details.
+
 ## Usage
 
 ### Image Annotator
@@ -68,7 +77,7 @@ const anno = createImageAnnotator('sample-image', {
 
 anno.addPlugin(Tools);
 
-// Includes 'ellipse', 'line' and 'path'
+// Includes 'ellipse', 'line', 'path' and 'freehand'
 console.log(anno.listDrawingTools());
 
 anno.setDrawingTool('path');

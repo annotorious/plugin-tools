@@ -54,7 +54,7 @@ describe('Tools plugin', () => {
 
   it('registers the tools, and removes them on destroy', () => {
     const plugin = anno.addPlugin(Tools);
-    expect(anno.listDrawingTools().sort()).toEqual([...BUILT_IN, 'ellipse', 'line', 'path'].sort());
+    expect(anno.listDrawingTools().sort()).toEqual([...BUILT_IN, 'ellipse', 'line', 'path', 'freehand'].sort());
 
     anno.setDrawingTool('path');
     plugin.destroy();
