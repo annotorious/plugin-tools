@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import type { Polygon, Polyline } from '@annotorious/core-image';
+import type { Polyline } from '@annotorious/core-image';
 import { FreehandTool } from '../src/freehand';
-import { strokeToShape } from '../src/freehand/freehand-utils';
+import { strokeToPolyline } from '../src/freehand/freehand-utils';
 import { setupTool } from './fixtures';
 
 type Vertex = [number, number];
 
-/** A circular stroke. `turn` = 1 ends exactly where it started. **/
-const circle = (radius: number, turn = 1, steps = 72): Vertex[] =>
+/** A circular stroke that ends exactly where it started **/
+const circle = (radius: number, steps = 72): Vertex[] =>
   Array.from({ length: steps + 1 }, (_, i) => {
-    const angle = turn * 2 * Math.PI * i / steps;
+    const angle = 2 * Math.PI * (i % steps) / steps;
     return [200 + radius * Math.cos(angle), 200 + radius * Math.sin(angle)];
   });
 
@@ -37,32 +37,26 @@ describe('freehand tool', () => {
     dispose();
   });
 
-  it.each([100, 12])('creates a polygon if the stroke returns to the start (radius %i)', radius => {
-    const { onComplete, stopped, dispose } = draw(circle(radius));
+  it.each([100, 12])('stays open if the stroke returns to the start (radius %i)', radius => {
+    const { onUpdate, onComplete, stopped, dispose } = draw(circle(radius));
 
-    const { type, geometry } = onComplete.mock.lastCall![0] as Polygon;
-    expect(type).toBe('POLYGON');
+    const { type, geometry } = onComplete.mock.lastCall![0] as Polyline;
+    expect(type).toBe('POLYLINE');
+    expect(geometry.closed).toBeFalsy();
     expect(geometry.points.length).toBeGreaterThan(5);
     expect(geometry.points.length).toBeLessThan(40);
+    expect(geometry.points.at(-1)).toEqual(geometry.points[0]);
     expect(geometry.bounds.maxX - geometry.bounds.minX).toBeCloseTo(2 * radius, -1);
+
+    // The type must not change while drawing, either
+    expect(onUpdate.mock.calls.every(([shape]) => shape.type === 'POLYLINE')).toBe(true);
 
     // Start and end point are the same, but this is not a click
     expect(stopped).toHaveBeenCalled();
     dispose();
   });
 
-  it('stays open if the stroke ends away from the start, or is a short hook', () => {
-    const arc = draw(circle(100, 0.8));
-    expect(arc.onComplete.mock.lastCall![0].type).toBe('POLYLINE');
-    arc.dispose();
-
-    // Ends 15px from the start - but was never much farther away
-    const hook = draw([[10, 10], [20, 10], [31, 10], [25, 12]]);
-    expect(hook.onComplete.mock.lastCall![0].type).toBe('POLYLINE');
-    hook.dispose();
-  });
-
-  it('stays open if the stroke returns on the same way', () => {
+  it('keeps the turning point if the stroke returns on the same way', () => {
     const { onComplete, dispose } = draw([[10, 10], [50, 10], [90, 10], [50, 10], [12, 10]]);
 
     const { type, geometry } = onComplete.mock.lastCall![0] as Polyline;
@@ -110,15 +104,15 @@ describe('freehand tool', () => {
   });
 });
 
-describe('strokeToShape', () => {
+describe('strokeToPolyline', () => {
   it('keeps the shape within the tolerance', () => {
-    const { points } = (strokeToShape(circle(100), true, 1) as Polygon).geometry;
+    const points = strokeToPolyline(circle(100), 1).geometry.points.map(p => p.point);
     points.forEach(([x, y]) => expect(Math.hypot(x - 200, y - 200)).toBeCloseTo(100));
 
     // Midpoints of the edges are the farthest from the circle
-    points.forEach(([x, y], i) => {
-      const [nx, ny] = points[(i + 1) % points.length]!;
-      expect(Math.hypot((x + nx) / 2 - 200, (y + ny) / 2 - 200)).toBeGreaterThan(98.9);
+    points.slice(1).forEach(([x, y], i) => {
+      const [px, py] = points[i]!;
+      expect(Math.hypot((x + px) / 2 - 200, (y + py) / 2 - 200)).toBeGreaterThan(98.9);
     });
   });
 });

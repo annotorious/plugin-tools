@@ -1,15 +1,12 @@
 import { createSignal, Show, untrack } from 'solid-js';
 import { distance, pointsToSVGPath, type DrawingToolProps } from '@annotorious/core-image';
-import { strokeToShape, toPolygon, toPolyline } from './freehand-utils';
+import { strokeToPolyline, toPolyline } from './freehand-utils';
 
 import '../path/path.css';
 
 type Vertex = [number, number];
 
 // All distances are in screen pixels
-
-/** Max. distance between the ends of the stroke for closing the shape **/
-const CLOSE_DISTANCE = 20;
 
 /** Strokes that stay within this distance from the start are clicks **/
 const CLICK_THRESHOLD = 5;
@@ -20,19 +17,9 @@ const MIN_POINT_DISTANCE = 2;
 /** Max. difference between the stroke and the final shape **/
 const SIMPLIFY_TOLERANCE = 1;
 
-interface Stroke {
-
-  start: Vertex;
-
-  d: string;
-
-  closed: boolean;
-
-}
-
 /**
- * Follows the pointer while it is pressed. Creates a polygon if the user
- * returns to the start, or an open polyline otherwise.
+ * Follows the pointer while it is pressed. Always creates an open polyline,
+ * even if the stroke returns to its start.
  */
 export const FreehandTool = (props: DrawingToolProps) => {
   let activePointer: number | undefined;
@@ -42,22 +29,10 @@ export const FreehandTool = (props: DrawingToolProps) => {
   // Farthest distance from the start, so far
   let extent = 0;
 
-  // The stroke currently being drawn, if any
-  const [stroke, setStroke] = createSignal<Stroke>();
+  // SVG path of the stroke currently being drawn, if any
+  const [stroke, setStroke] = createSignal<string>();
 
   const screenDistance = (a: Vertex, b: Vertex) => distance(a, b) * props.viewportScale;
-
-  /**
-   * True if the stroke has returned to the start. Relative to the extent for
-   * small shapes, or else every short stroke would count as closed.
-   */
-  const isClosed = () => {
-    const first = points[0];
-    const last = points.at(-1);
-    if (!first || !last) return false;
-
-    return screenDistance(first, last) < Math.min(CLOSE_DISTANCE, extent / 3);
-  }
 
   const reset = () => {
     activePointer = undefined;
@@ -107,12 +82,10 @@ export const FreehandTool = (props: DrawingToolProps) => {
     const added = (coalesced.length > 0 ? coalesced : [evt])
       .map(e => addPoint(props.transform.toImageCoordinates(e)));
 
-    const [start] = points;
-    if (!start || !added.includes(true)) return;
+    if (!added.includes(true)) return;
 
-    const closed = isClosed();
-    setStroke({ start, closed, d: pointsToSVGPath(points, closed) });
-    props.onUpdate(closed ? toPolygon([...points]) : toPolyline(points));
+    setStroke(pointsToSVGPath(points, false));
+    props.onUpdate(toPolyline(points));
   }
 
   const onPointerUp = (event: Event) => {
@@ -127,10 +100,10 @@ export const FreehandTool = (props: DrawingToolProps) => {
       return;
     }
 
-    // Closed strokes end where they started: without this, they'd count as clicks
+    // Strokes may end where they started: without this, they'd count as clicks
     evt.stopImmediatePropagation();
 
-    const shape = strokeToShape(points, isClosed(), SIMPLIFY_TOLERANCE / props.viewportScale);
+    const shape = strokeToPolyline(points, SIMPLIFY_TOLERANCE / props.viewportScale);
     reset(); // before onComplete, which may throw or trigger observers
     props.onComplete(shape);
   }
@@ -149,17 +122,10 @@ export const FreehandTool = (props: DrawingToolProps) => {
   return (
     <g class="a9s-annotation a9s-rubberband">
       <Show when={stroke()}>
-        {s => (
+        {d => (
           <>
-            <path class={['a9s-outer', s().closed ? 'closed' : 'open']} d={s().d} />
-            <path class={['a9s-inner', s().closed ? 'closed' : 'open']} d={s().d} />
-
-            <Show when={s().closed}>
-              <circle
-                class="a9s-polygon-close-handle"
-                cx={s().start[0]} cy={s().start[1]}
-                r={4 / props.viewportScale} />
-            </Show>
+            <path class="a9s-outer open" d={d()} />
+            <path class="a9s-inner open" d={d()} />
           </>
         )}
       </Show>
