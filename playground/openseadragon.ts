@@ -16,7 +16,8 @@ const viewer = OpenSeadragon({
   gestureSettingsMouse: { clickToZoom: false },
   gestureSettingsTouch: { pinchRotate: true },
   minZoomLevel: 0.1,
-  maxZoomLevel: 100
+  maxZoomLevel: 100,
+  drawer: 'canvas'
 });
 
 const annotator = createOpenSeadragonAnnotator(viewer, {

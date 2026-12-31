@@ -1,19 +1,8 @@
 import { createSignal, Show, untrack } from 'solid-js';
-import { boundsFromPoints, distance, type DrawingToolProps, type Polyline } from '@annotorious/core-image';
+import { distance, type DrawingToolProps } from '@annotorious/core-image';
+import { toLine } from './line-utils';
 
 type Vertex = [number, number];
-
-/** Annotorious has no dedicated line shape: a line is an open polyline with two points **/
-const toLine = (start: Vertex, end: Vertex): Polyline => ({
-  type: 'POLYLINE',
-  geometry: {
-    points: [
-      { type: 'CORNER', point: start },
-      { type: 'CORNER', point: end }
-    ],
-    bounds: boundsFromPoints([start, end])
-  }
-});
 
 export const LineTool = (props: DrawingToolProps) => {
   let lastPointerDown: { pointerId: number, timeStamp: number, x: number, y: number } | undefined;

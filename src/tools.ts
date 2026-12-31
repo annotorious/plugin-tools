@@ -2,7 +2,7 @@ import type { MountedPlugin } from '@annotorious/core';
 import type { AnyImageAnnotator } from '@annotorious/core-image';
 import { EllipseEditor, EllipseTool } from './ellipse';
 import { FreehandTool } from './freehand';
-import { LineTool } from './line';
+import { isLine, LineEditor, LineTool } from './line';
 import { PathEditor, PathTool } from './path';
 
 /**
@@ -14,10 +14,12 @@ export const Tools = (anno: AnyImageAnnotator): MountedPlugin => {
     anno.registerDrawingTool('ellipse', EllipseTool),
     anno.registerShapeEditor('ELLIPSE', EllipseEditor),
 
-    // Lines are polylines with two points, and share the editor with paths
-    anno.registerDrawingTool('line', LineTool),
     anno.registerDrawingTool('path', PathTool),
     anno.registerShapeEditor('POLYLINE', PathEditor),
+
+    // Lines are polylines, too. The latest match wins: register after the path editor!
+    anno.registerDrawingTool('line', LineTool),
+    anno.registerShapeEditor(isLine, LineEditor),
 
     // Creates polylines, too
     anno.registerDrawingTool('freehand', FreehandTool, { drawingMode: 'drag' })

@@ -28,7 +28,7 @@ Draw ellipses or circles.
 
 Draw a straight line between two points.
 
-Lines are paths with two points. You can edit them in the same way, for example to add more points, or to turn them into a curve.
+Drag the line to move it, or drag one of its end points. A line always stays a line: if you want to add points or curves later, use the [path](#3-path) tool instead.
 
 ### 3. Path
 
@@ -55,7 +55,7 @@ Create polylines made of straight or curved segments.
 
 Press, draw, and release. The result is always an open path, even if you end where you started. You can edit it like any other path.
 
-Freehand always draws by dragging, even if `drawingMode` is set to `click`. Points that make no visible difference are removed, depending on the zoom level: zoom in to draw finer details.
+Freehand always draws by dragging, even if `drawingMode` is set to `click`. The stroke is smoothed slightly, by up to one screen pixel. Zoom in to draw finer details.
 
 ## Usage
 
@@ -117,12 +117,14 @@ tools.destroy();
 
 - Replace `mountPlugin(anno)` with `anno.addPlugin(Tools)`. The tools are now added to this annotator only. If you have more than one annotator on the page, add the plugin to each.
 - Import the stylesheet from `@annotorious/plugin-tools/style.css`.
-- The `line` tool now creates a `POLYLINE` shape with two points, because Annotorious 4 no longer has a `LINE` shape. With the W3C format, lines are exported as `<path>` instead of `<line>`. Existing `<line>` selectors can still be loaded.
+- The `line` tool now creates a `POLYLINE` shape with two points, because Annotorious 4 no longer has a `LINE` shape. The field `editAs: 'line'` on the shape tells the plugin to use the line editor. Without it, the shape is edited as a path.
+- With the W3C format, lines are exported as `<path>` instead of `<line>`, and `editAs` is lost. Existing `<line>` selectors can still be loaded. In both cases, lines are edited as paths after loading.
 - If you stored annotations in Annotorious' own format, convert `LINE` shapes to `POLYLINE`:
 
   ```ts
   const convertLine = ({ geometry: { points, bounds } }) => ({
     type: 'POLYLINE',
+    editAs: 'line',
     geometry: {
       points: points.map(point => ({ type: 'CORNER', point })),
       bounds

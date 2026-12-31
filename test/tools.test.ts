@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { flush } from 'solid-js';
 import { createImageAnnotator, type ImageAnnotation, type ImageAnnotator } from '@annotorious/image';
 import { Tools } from '../src';
+import { toLine } from '../src/line';
 
 const BUILT_IN = ['point', 'polygon', 'rectangle'];
 
@@ -16,8 +17,8 @@ const ellipse: ImageAnnotation = {
   }
 };
 
-const line: ImageAnnotation = {
-  id: 'line',
+const path: ImageAnnotation = {
+  id: 'path',
   bodies: [],
   target: {
     selector: {
@@ -28,6 +29,12 @@ const line: ImageAnnotation = {
       }
     }
   }
+};
+
+const line: ImageAnnotation = {
+  id: 'line',
+  bodies: [],
+  target: { selector: toLine([0, 0], [100, 0]) }
 };
 
 describe('Tools plugin', () => {
@@ -64,7 +71,7 @@ describe('Tools plugin', () => {
   });
 
   it('provides editors for ellipses and polylines, and removes them on destroy', async () => {
-    anno.setAnnotations([ellipse, line]);
+    anno.setAnnotations([ellipse, path]);
 
     const plugin = anno.addPlugin(Tools);
 
@@ -72,12 +79,29 @@ describe('Tools plugin', () => {
     await settle();
     expect(handles()).toBe(4);
 
-    anno.setSelected('line');
+    anno.setSelected('path');
     await settle();
     expect(handles()).toBe(2);
 
     plugin.destroy();
     await settle();
     expect(handles()).toBe(0);
+  });
+
+  it('uses the line editor for lines only, not for paths with two points', async () => {
+    const isLineEditor = () => anno.element.querySelector('.a9s-editor .a9s-line-buffer') !== null;
+
+    anno.addPlugin(Tools);
+    anno.setAnnotations([path, line]);
+
+    anno.setSelected('path');
+    await settle();
+    expect(handles()).toBe(2);
+    expect(isLineEditor()).toBe(false);
+
+    anno.setSelected('line');
+    await settle();
+    expect(handles()).toBe(2);
+    expect(isLineEditor()).toBe(true);
   });
 });
