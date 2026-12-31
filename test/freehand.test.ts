@@ -23,14 +23,14 @@ const draw = (stroke: Vertex[]) => {
 
 describe('freehand tool', () => {
   it('creates a simplified open polyline', () => {
-    const { onStart, onComplete, stopped, dispose } = draw([[10, 10], [30, 10], [50, 10], [90, 10], [90, 50], [90, 90]]);
+    const { onStart, onComplete, stopped, dispose } = draw([[10, 10], [30, 10], [50, 10], [70, 10], [90, 10]]);
 
     expect(onStart).toHaveBeenCalledOnce();
     expect(onComplete).toHaveBeenCalledExactlyOnceWith({
       type: 'POLYLINE',
       geometry: {
-        points: [[10, 10], [90, 10], [90, 90]].map(point => ({ type: 'CORNER', point })),
-        bounds: { minX: 10, minY: 10, maxX: 90, maxY: 90 }
+        points: [[10, 10], [90, 10]].map(point => ({ type: 'CORNER', point })),
+        bounds: { minX: 10, minY: 10, maxX: 90, maxY: 10 }
       }
     });
     expect(stopped).toHaveBeenCalled();
@@ -44,7 +44,7 @@ describe('freehand tool', () => {
     expect(type).toBe('POLYLINE');
     expect(geometry.closed).toBeFalsy();
     expect(geometry.points.length).toBeGreaterThan(5);
-    expect(geometry.points.length).toBeLessThan(40);
+    expect(geometry.points.length).toBeLessThan(73);
     expect(geometry.points.at(-1)).toEqual(geometry.points[0]);
     expect(geometry.bounds.maxX - geometry.bounds.minX).toBeCloseTo(2 * radius, -1);
 
@@ -61,7 +61,7 @@ describe('freehand tool', () => {
 
     const { type, geometry } = onComplete.mock.lastCall![0] as Polyline;
     expect(type).toBe('POLYLINE');
-    expect(geometry.points.map(p => p.point)).toEqual([[10, 10], [90, 10], [12, 10]]);
+    expect(geometry.points.map(p => p.point)).toEqual([[10, 10], [89, 10], [12, 10]]);
     dispose();
   });
 
@@ -105,14 +105,43 @@ describe('freehand tool', () => {
 });
 
 describe('strokeToPolyline', () => {
-  it('keeps the shape within the tolerance', () => {
-    const points = strokeToPolyline(circle(100), 1).geometry.points.map(p => p.point);
-    points.forEach(([x, y]) => expect(Math.hypot(x - 200, y - 200)).toBeCloseTo(100));
+  const getPoints = (stroke: Vertex[], scale = 1) =>
+    strokeToPolyline(stroke, scale).geometry.points.map(p => p.point);
 
-    // Midpoints of the edges are the farthest from the circle
-    points.slice(1).forEach(([x, y], i) => {
-      const [px, py] = points[i]!;
-      expect(Math.hypot((x + px) / 2 - 200, (y + py) / 2 - 200)).toBeGreaterThan(98.9);
-    });
+  const radius = ([x, y]: Vertex) => Math.hypot(x - 200, y - 200);
+
+  /** Sum of all turns between segments, in degrees. Jagged lines have a high value. **/
+  const totalTurn = (points: Vertex[]) => points.slice(2).reduce((total, c, i) => {
+    const [a, b] = [points[i]!, points[i + 1]!];
+    const turn = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]);
+    return total + Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) * 180 / Math.PI;
+  }, 0);
+
+  it('smooths strokes that are rounded to full pixels', () => {
+    const rounded = circle(100, 300).map(([x, y]): Vertex => [Math.round(x), Math.round(y)]);
+    const points = getPoints(rounded);
+
+    // A perfect circle has 360 degrees
+    expect(totalTurn(rounded)).toBeGreaterThan(1500);
+    expect(totalTurn(points)).toBeLessThan(500);
+    points.forEach(pt => expect(Math.abs(radius(pt) - 100)).toBeLessThan(1));
+  });
+
+  it('keeps the start and the end', () => {
+    const points = getPoints([[10, 10], [13, 14], [16, 9], [20, 15]]);
+    expect(points[0]).toEqual([10, 10]);
+    expect(points.at(-1)).toEqual([20, 15]);
+  });
+
+  it.each([1, 0.25, 4])('keeps corners sharp, even in fast strokes (scale %f)', scale => {
+    const corner: Vertex = [200, 100];
+    const points = getPoints([[100, 100], [150, 100], corner, [200, 150], [200, 200]], scale);
+
+    const distances = points.map(([x, y]) => Math.hypot(x - corner[0], y - corner[1]) * scale);
+    expect(Math.min(...distances)).toBeLessThanOrEqual(1.001);
+  });
+
+  it('keeps more detail when zoomed in', () => {
+    expect(getPoints(circle(100), 4).length).toBeGreaterThan(getPoints(circle(100), 0.25).length);
   });
 });

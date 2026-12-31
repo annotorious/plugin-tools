@@ -14,9 +14,6 @@ const CLICK_THRESHOLD = 5;
 /** Min. distance between two points of the stroke **/
 const MIN_POINT_DISTANCE = 2;
 
-/** Max. difference between the stroke and the final shape **/
-const SIMPLIFY_TOLERANCE = 1;
-
 /**
  * Follows the pointer while it is pressed. Always creates an open polyline,
  * even if the stroke returns to its start.
@@ -103,7 +100,7 @@ export const FreehandTool = (props: DrawingToolProps) => {
     // Strokes may end where they started: without this, they'd count as clicks
     evt.stopImmediatePropagation();
 
-    const shape = strokeToPolyline(points, SIMPLIFY_TOLERANCE / props.viewportScale);
+    const shape = strokeToPolyline(points, props.viewportScale);
     reset(); // before onComplete, which may throw or trigger observers
     props.onComplete(shape);
   }

@@ -55,7 +55,7 @@ Create polylines made of straight or curved segments.
 
 Press, draw, and release. The result is always an open path, even if you end where you started. You can edit it like any other path.
 
-Freehand always draws by dragging, even if `drawingMode` is set to `click`. Points that make no visible difference are removed, depending on the zoom level: zoom in to draw finer details.
+Freehand always draws by dragging, even if `drawingMode` is set to `click`. The stroke is smoothed slightly, by up to one screen pixel. Zoom in to draw finer details.
 
 ## Usage
 
