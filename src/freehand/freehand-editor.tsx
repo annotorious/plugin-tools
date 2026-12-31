@@ -1,4 +1,4 @@
-import { createMemo, For, onSettled } from 'solid-js';
+import { createMemo, For } from 'solid-js';
 import {
   boundsToXYWH,
   computeSVGPath,
@@ -9,6 +9,7 @@ import {
   type Shape
 } from '@annotorious/core-image';
 import { movePolyline } from '../path/path-utils';
+import { createShiftKey } from '../utils';
 import { CORNERS, resizePolyline, type Corner } from './resize';
 
 import './freehand-editor.css';
@@ -24,7 +25,7 @@ const asPolyline = (shape: Shape): Polyline => {
 
 /** Moves and resizes the entire shape. Individual points can't be edited. **/
 export const FreehandEditor = (props: EditorImplementationProps) => {
-  let isShiftPressed = false;
+  const isShiftPressed = createShiftKey();
 
   const geom = createMemo(() => asPolyline(props.annotation.target.selector).geometry);
 
@@ -42,22 +43,10 @@ export const FreehandEditor = (props: EditorImplementationProps) => {
     if (handle === 'SHAPE') return movePolyline(polyline, delta);
 
     return resizePolyline(polyline, handle as Corner, delta, {
-      keepProportions: isShiftPressed,
+      keepProportions: isShiftPressed(),
       minSize: MIN_SIZE / props.viewportScale
     });
   }
-
-  onSettled(() => {
-    const onKey = (evt: KeyboardEvent) => { isShiftPressed = evt.shiftKey; };
-
-    window.addEventListener('keydown', onKey);
-    window.addEventListener('keyup', onKey);
-
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener('keyup', onKey);
-    };
-  });
 
   const getPosition = (corner: Corner) => {
     const { minX, minY, maxX, maxY } = geom().bounds;

@@ -1,4 +1,4 @@
-import { createMemo, createSignal, flush, onCleanup, Show, untrack } from 'solid-js';
+import { createMemo, createSignal, flush, onCleanup, onSettled, Show, untrack } from 'solid-js';
 import {
   boundsFromPoints,
   distance,
@@ -6,6 +6,7 @@ import {
   type DrawingToolProps,
   type Polyline
 } from '@annotorious/core-image';
+import { snapTo45Degrees } from '../utils';
 
 type Vertex = [number, number];
 
@@ -33,6 +34,9 @@ export const PathTool = (props: DrawingToolProps) => {
   let lastPointerDown: { pointerId: number, timeStamp: number, x: number, y: number } | undefined;
   let touchPauseTimer: ReturnType<typeof setTimeout> | undefined;
 
+  // Pointer position, before snapping
+  let pointer: Vertex | undefined;
+
   // Mouse and pen: the start is deferred until we know it isn't a double click
   let pendingMouseStart: Vertex | undefined;
   let recentlyCompleted = false;
@@ -48,6 +52,7 @@ export const PathTool = (props: DrawingToolProps) => {
   });
 
   const reset = () => {
+    pointer = undefined;
     setPoints([]);
     setCursor(undefined);
     setIsClosable(false);
@@ -172,23 +177,32 @@ export const PathTool = (props: DrawingToolProps) => {
     }
   }
 
+  /** Moves the end of the path to the pointer, or closes it. Closing takes precedence over snapping. **/
+  const updateCursor = (isShiftPressed: boolean) => {
+    const vertices = points();
+    const first = vertices[0];
+    const last = vertices.at(-1);
+    if (!first || !last || !pointer) return;
+
+    const closable = vertices.length > 2 && isNear(pointer, first);
+    const point = isShiftPressed ? snapTo45Degrees(last, pointer) : pointer;
+
+    setCursor(point);
+    setIsClosable(closable);
+    props.onUpdate(closable ? toPolyline(vertices, true) : toPolyline([...vertices, point]));
+  }
+
   const onPointerMove = (event: Event) => {
     const evt = event as PointerEvent;
 
     clearTouchTimer();
 
-    const vertices = points();
-    const [first] = vertices;
-    if (!first) return;
+    if (!points().length) return;
 
     flushPendingStart();
 
-    const point = props.transform.toImageCoordinates(evt);
-    const closable = vertices.length > 2 && isNear(point, first);
-
-    setCursor(point);
-    setIsClosable(closable);
-    props.onUpdate(closable ? toPolyline(vertices, true) : toPolyline([...vertices, point]));
+    pointer = props.transform.toImageCoordinates(evt);
+    updateCursor(evt.shiftKey);
 
     if (evt.pointerType === 'touch')
       touchPauseTimer = setTimeout(onTouchPause, TOUCH_PAUSE_LIMIT);
@@ -269,6 +283,21 @@ export const PathTool = (props: DrawingToolProps) => {
     props.addEventListener('pointercancel', onPointerCancel, true);
     props.addEventListener('dblclick', onDblClick, true);
     props.addEventListener('keydown', onKeyDown);
+  });
+
+  // Update right away when SHIFT changes, rather than on the next move
+  onSettled(() => {
+    const onKey = (evt: KeyboardEvent) => {
+      if (evt.key === 'Shift') updateCursor(evt.shiftKey);
+    }
+
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('keyup', onKey);
+
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', onKey);
+    };
   });
 
   onCleanup(clearTouchTimer);

@@ -6,7 +6,9 @@ import {
   type Polyline,
   type Shape
 } from '@annotorious/core-image';
-import { moveCorner, movePolyline } from '../path/path-utils';
+import { movePolyline } from '../path/path-utils';
+import { createShiftKey } from '../utils';
+import { moveEndPoint } from './line-utils';
 
 const asPolyline = (shape: Shape): Polyline => {
   if (shape.type !== 'POLYLINE')
@@ -16,6 +18,8 @@ const asPolyline = (shape: Shape): Polyline => {
 
 /** Moves a line, or its end points. Unlike in the path editor, a line always stays a line. **/
 export const LineEditor = (props: EditorImplementationProps) => {
+  const isShiftPressed = createShiftKey();
+
   const points = createMemo(() => asPolyline(props.annotation.target.selector).geometry.points);
 
   const coords = createMemo(() => {
@@ -30,7 +34,7 @@ export const LineEditor = (props: EditorImplementationProps) => {
 
     return handle === 'SHAPE'
       ? movePolyline(line, delta)
-      : moveCorner(line, handle === 'START' ? 0 : 1, delta);
+      : moveEndPoint(line, handle === 'START' ? 0 : 1, delta, isShiftPressed());
   }
 
   return (

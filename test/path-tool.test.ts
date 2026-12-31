@@ -56,6 +56,64 @@ describe('path tool', () => {
     dispose();
   });
 
+  describe('with SHIFT', () => {
+    const shift = { shiftKey: true };
+
+    const setup = () => {
+      const tool = setupTool(PathTool, 'click');
+
+      const shiftClick = (x: number, y: number) => {
+        tool.send('pointermove', x, y, shift);
+        tool.send('pointerdown', x, y, shift);
+        tool.send('pointerup', x, y, shift);
+      }
+
+      return { ...tool, shiftClick };
+    }
+
+    it('snaps each segment to 45 degrees, relative to the previous point', () => {
+      const { click, send, shiftClick, onComplete, dispose } = setup();
+
+      click(10, 10);
+      shiftClick(90, 20);   // Snaps to 90, 10
+      shiftClick(150, 80);  // Diagonal to 155, 75
+      shiftClick(150, 80);
+      send('dblclick', 150, 80, shift);
+
+      expect(vertices(onComplete.mock.lastCall![0])).toEqual([[10, 10], [90, 10], [155, 75]]);
+      dispose();
+    });
+
+    it('updates when the key is pressed or released, without moving the pointer', () => {
+      const { click, send, onUpdate, dispose } = setup();
+      const lastPoint = () => vertices(onUpdate.mock.lastCall![0]).at(-1);
+
+      click(10, 10);
+      send('pointermove', 90, 20);
+
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift', shiftKey: true }));
+      expect(lastPoint()).toEqual([90, 10]);
+
+      window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift', shiftKey: false }));
+      expect(lastPoint()).toEqual([90, 20]);
+      dispose();
+    });
+
+    it('can still close the path', () => {
+      const { click, shiftClick, onComplete, dispose } = setup();
+
+      click(10, 10);
+      click(90, 10);
+      click(120, 90);
+      shiftClick(12, 14);
+
+      const shape = onComplete.mock.lastCall![0] as Polyline;
+      expect(shape.geometry.closed).toBe(true);
+      expect(vertices(shape)).toEqual([[10, 10], [90, 10], [120, 90]]);
+      dispose();
+    });
+  });
+
   it('starts with a drag in drag mode, and keeps clicks from selecting annotations', () => {
     const { drag, click, send, onStart, onComplete, dispose } = setupTool(PathTool, 'drag');
 

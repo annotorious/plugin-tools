@@ -28,6 +28,8 @@ Draw ellipses or circles.
 
 Draw a straight line between two points.
 
+- Hold `SHIFT` – Snap to horizontal, vertical or 45° diagonal, while drawing or moving an end point
+
 Drag the line to move it, or drag one of its end points. A line always stays a line: if you want to add points or curves later, use the [path](#3-path) tool instead.
 
 ### 3. Path
@@ -38,6 +40,7 @@ Create polylines made of straight or curved segments.
 
 - Click (or click and drag if `drawingMode` is set to `drag`) to start.
 - Click to add more points.
+- Hold `SHIFT` to snap to horizontal, vertical or 45° diagonal.
 - **Open path:** Double-click to finish.
 - **Closed shape:** Click back on the first point.
 
