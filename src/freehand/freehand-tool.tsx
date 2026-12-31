@@ -1,8 +1,6 @@
 import { createSignal, Show, untrack } from 'solid-js';
 import { distance, pointsToSVGPath, type DrawingToolProps } from '@annotorious/core-image';
-import { strokeToPolyline, toPolyline } from './freehand-utils';
-
-import '../path/path.css';
+import { strokeToFreehand, toFreehand } from './freehand-utils';
 
 type Vertex = [number, number];
 
@@ -63,7 +61,7 @@ export const FreehandTool = (props: DrawingToolProps) => {
     const start = props.transform.toImageCoordinates(evt);
 
     // Local state is only committed once the store accepted the draft
-    props.onStart(toPolyline([start]));
+    props.onStart(toFreehand([start]));
 
     activePointer = evt.pointerId;
     points = [start];
@@ -82,7 +80,7 @@ export const FreehandTool = (props: DrawingToolProps) => {
     if (!added.includes(true)) return;
 
     setStroke(pointsToSVGPath(points, false));
-    props.onUpdate(toPolyline(points));
+    props.onUpdate(toFreehand(points));
   }
 
   const onPointerUp = (event: Event) => {
@@ -100,7 +98,7 @@ export const FreehandTool = (props: DrawingToolProps) => {
     // Strokes may end where they started: without this, they'd count as clicks
     evt.stopImmediatePropagation();
 
-    const shape = strokeToPolyline(points, props.viewportScale);
+    const shape = strokeToFreehand(points, props.viewportScale);
     reset(); // before onComplete, which may throw or trigger observers
     props.onComplete(shape);
   }

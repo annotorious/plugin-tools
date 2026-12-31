@@ -7,8 +7,6 @@ import {
   type Polyline
 } from '@annotorious/core-image';
 
-import './path.css';
-
 type Vertex = [number, number];
 
 /** Max. distance to an existing point, in screen pixels, for snapping to it **/

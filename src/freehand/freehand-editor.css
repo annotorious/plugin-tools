@@ -1,0 +1,20 @@
+.a9s-editor .a9s-freehand-box-bg,
+.a9s-editor .a9s-freehand-box-fg {
+  pointer-events: none;
+}
+
+/** SVG shapes with a transparent fill block clicks. Only the buffer should react to the pointer. **/
+.a9s-editor .a9s-freehand-stroke {
+  pointer-events: none;
+}
+
+.a9s-editor .a9s-freehand-box-bg {
+  stroke: rgba(0, 0, 0, 0.5);
+  stroke-width: 1.5px;
+}
+
+.a9s-editor .a9s-freehand-box-fg {
+  stroke: #fff;
+  stroke-dasharray: 3 1;
+  stroke-width: 1px;
+}

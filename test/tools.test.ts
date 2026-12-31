@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { flush } from 'solid-js';
 import { createImageAnnotator, type ImageAnnotation, type ImageAnnotator } from '@annotorious/image';
 import { Tools } from '../src';
+import { toFreehand } from '../src/freehand';
 import { toLine } from '../src/line';
 
 const BUILT_IN = ['point', 'polygon', 'rectangle'];
@@ -35,6 +36,12 @@ const line: ImageAnnotation = {
   id: 'line',
   bodies: [],
   target: { selector: toLine([0, 0], [100, 0]) }
+};
+
+const freehand: ImageAnnotation = {
+  id: 'freehand',
+  bodies: [],
+  target: { selector: toFreehand([[0, 0], [10, 20], [20, 10], [30, 30], [40, 0], [50, 10]]) }
 };
 
 describe('Tools plugin', () => {
@@ -89,7 +96,7 @@ describe('Tools plugin', () => {
   });
 
   it('uses the line editor for lines only, not for paths with two points', async () => {
-    const isLineEditor = () => anno.element.querySelector('.a9s-editor .a9s-line-buffer') !== null;
+    const isLineEditor = () => anno.element.querySelector('.a9s-editor line.a9s-stroke-buffer') !== null;
 
     anno.addPlugin(Tools);
     anno.setAnnotations([path, line]);
@@ -103,5 +110,16 @@ describe('Tools plugin', () => {
     await settle();
     expect(handles()).toBe(2);
     expect(isLineEditor()).toBe(true);
+  });
+
+  it('uses the freehand editor for freehand drawings', async () => {
+    anno.addPlugin(Tools);
+    anno.setAnnotations([freehand]);
+
+    // Four corners, no matter how many points
+    anno.setSelected('freehand');
+    await settle();
+    expect(handles()).toBe(4);
+    expect(anno.element.querySelector('.a9s-editor .a9s-freehand-box-fg')).not.toBeNull();
   });
 });

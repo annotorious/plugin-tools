@@ -1,9 +1,3 @@
-/** Open paths have no fill, not even with a custom style **/
-.a9s-editor path.open,
-.a9s-rubberband path.open {
-  fill: transparent !important;
-}
-
 /** Bezier handles **/
 
 .a9s-editor .a9s-bezier-handle .a9s-tangent-line {

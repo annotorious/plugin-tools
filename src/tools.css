@@ -1,0 +1,14 @@
+/** Styles shared by several tools and editors **/
+
+/** Open paths have no fill, not even with a custom style **/
+.a9s-editor path.open,
+.a9s-rubberband path.open {
+  fill: transparent !important;
+}
+
+/** Invisible, and wider than the stroke, so that it's easier to grab **/
+.a9s-editor .a9s-stroke-buffer {
+  pointer-events: stroke;
+  stroke: transparent;
+  stroke-width: 12px;
+}

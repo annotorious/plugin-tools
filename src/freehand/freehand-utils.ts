@@ -1,4 +1,9 @@
-import { boundsFromPoints, simplifyPoints, type Polyline } from '@annotorious/core-image';
+import {
+  boundsFromPoints,
+  simplifyPoints,
+  type Polyline,
+  type RuntimeImageAnnotation
+} from '@annotorious/core-image';
 
 type Vertex = [number, number];
 
@@ -13,8 +18,21 @@ const SMOOTHING_PASSES = 2;
 /** Max. distance that smoothing can move a point, so that corners stay sharp **/
 const MAX_SMOOTHING_OFFSET = 1;
 
-export const toPolyline = (vertices: Vertex[]): Polyline => ({
+/** An open polyline, with a mark that tells it apart from a path **/
+export interface Freehand extends Polyline {
+
+  // TODO: remove when the core shape types include this field
+  editAs?: 'freehand';
+
+}
+
+/** Match function for the freehand editor **/
+export const isFreehand = ({ target: { selector } }: RuntimeImageAnnotation): boolean =>
+  selector.type === 'POLYLINE' && (selector as Freehand).editAs === 'freehand';
+
+export const toFreehand = (vertices: Vertex[]): Freehand => ({
   type: 'POLYLINE',
+  editAs: 'freehand',
   geometry: {
     points: vertices.map(point => ({ type: 'CORNER', point })),
     bounds: boundsFromPoints(vertices)
@@ -52,12 +70,12 @@ export const smoothStroke = (points: Vertex[], maxOffset: number): Vertex[] => {
 }
 
 /**
- * Converts a freehand stroke to an open polyline. Smooths the stroke, and
- * removes points that don't make a visible difference.
+ * Converts a stroke to a freehand shape. Smooths the stroke, and removes
+ * points that don't make a visible difference.
  * @param points the points of the stroke, in image coordinates
  * @param viewportScale the current scale, from image to screen pixels
  */
-export const strokeToPolyline = (points: Vertex[], viewportScale: number): Polyline => {
+export const strokeToFreehand = (points: Vertex[], viewportScale: number): Freehand => {
   const smoothed = smoothStroke(points, MAX_SMOOTHING_OFFSET / viewportScale);
-  return toPolyline(simplifyPoints(smoothed, SIMPLIFY_TOLERANCE / viewportScale));
+  return toFreehand(simplifyPoints(smoothed, SIMPLIFY_TOLERANCE / viewportScale));
 }
