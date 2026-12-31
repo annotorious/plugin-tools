@@ -19,7 +19,7 @@ export const Tools = (anno: AnyImageAnnotator): MountedPlugin => {
     anno.registerDrawingTool('path', PathTool),
     anno.registerShapeEditor('POLYLINE', PathEditor),
 
-    // Creates polylines, or polygons, which have a built-in editor
+    // Creates polylines, too
     anno.registerDrawingTool('freehand', FreehandTool, { drawingMode: 'drag' })
   ];
 
