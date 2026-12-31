@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Annotorious | Tools Plugin Playground (OpenSeadragon)</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <section class="toolbar" aria-label="Controls">
+        <fieldset aria-label="Annotation controls">
+          <button id="move-or-draw" type="button" data-mode="move">
+            <i class="icon icon-move" data-lucide="move"></i>
+            <i class="icon icon-draw" data-lucide="pencil"></i>
+            <span id="mode-label">Move</span>
+          </button>
+
+          <div id="tools" class="segmented" role="radiogroup" aria-label="Drawing tool">
+            <label title="Rectangle">
+              <input type="radio" name="tool" value="rectangle" aria-label="Rectangle" />
+              <i class="icon" data-lucide="rectangle-horizontal"></i>
+            </label>
+            <label title="Polygon">
+              <input type="radio" name="tool" value="polygon" aria-label="Polygon" />
+              <i class="icon" data-lucide="pentagon"></i>
+            </label>
+            <label title="Point">
+              <input type="radio" name="tool" value="point" aria-label="Point" />
+              <i class="icon" data-lucide="circle-dot"></i>
+            </label>
+            <label title="Ellipse">
+              <input type="radio" name="tool" value="ellipse" aria-label="Ellipse" />
+              <i class="icon" data-lucide="circle"></i>
+            </label>
+            <label title="Line">
+              <input type="radio" name="tool" value="line" aria-label="Line" />
+              <i class="icon" data-lucide="slash"></i>
+            </label>
+            <label title="Path">
+              <input type="radio" name="tool" value="path" aria-label="Path" checked />
+              <i class="icon" data-lucide="spline"></i>
+            </label>
+          </div>
+
+          <span class="separator"></span>
+
+          <select id="drawing-mode" aria-label="Drawing mode">
+            <option value="drag">Drag mode</option>
+            <option value="click">Click mode</option>
+          </select>
+        </fieldset>
+
+        <fieldset aria-label="Edit history">
+          <button id="undo" type="button" disabled>Undo</button>
+          <button id="redo" type="button" disabled>Redo</button>
+          <button id="clear" type="button">Clear all</button>
+        </fieldset>
+      </section>
+
+      <section class="stage" aria-label="Deep zoom image viewer">
+        <div id="viewer"></div>
+      </section>
+
+      <footer>
+        <span id="annotation-total">0 annotations</span>
+        <span id="selection-total">0 selected</span>
+        <a href="./index.html">Image playground</a>
+      </footer>
+    </main>
+    <script type="module" src="./openseadragon.ts"></script>
+  </body>
+</html>

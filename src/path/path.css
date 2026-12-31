@@ -1,0 +1,44 @@
+/** Open paths have no fill, not even with a custom style **/
+.a9s-editor path.open,
+.a9s-rubberband path.open {
+  fill: transparent !important;
+}
+
+/** Bezier handles **/
+
+.a9s-editor .a9s-bezier-handle .a9s-tangent-line {
+  pointer-events: none;
+}
+
+.a9s-editor .a9s-bezier-handle .a9s-tangent-line.a9s-outer {
+  stroke: rgba(0, 0, 0, 0.8);
+  stroke-width: 2.5px;
+}
+
+.a9s-editor .a9s-bezier-handle .a9s-tangent-line.a9s-inner {
+  stroke: #fff;
+  stroke-dasharray: 4 1;
+  stroke-width: 1.5px;
+}
+
+.a9s-editor .a9s-bezier-handle .a9s-tangent-handle {
+  cursor: crosshair;
+  fill: #000;
+  stroke: #fff;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.a9s-editor .a9s-bezier-handle .a9s-tangent-handle.touch {
+  pointer-events: none;
+}
+
+.a9s-editor .a9s-bezier-handle .a9s-tangent-handle-buffer {
+  fill: transparent;
+  stroke-width: 0;
+  transition: fill 150ms;
+}
+
+.a9s-editor .a9s-bezier-handle .a9s-tangent-handle-buffer.touched {
+  fill: rgba(255, 255, 255, 0.4);
+}

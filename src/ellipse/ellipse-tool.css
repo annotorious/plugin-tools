@@ -1,0 +1,7 @@
+mask.a9s-rubberband-ellipse-mask > rect {
+  fill: #fff;
+}
+
+mask.a9s-rubberband-ellipse-mask > ellipse {
+  fill: #000;
+}

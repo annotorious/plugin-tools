@@ -1,2 +1,2 @@
-export { default as EllipseEditor } from './EllipseEditor.svelte';
-export { default as RubberbandEllipse } from './RubberbandEllipse.svelte';
+export * from './ellipse-editor';
+export * from './ellipse-tool';

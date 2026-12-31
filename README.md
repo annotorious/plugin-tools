@@ -4,6 +4,11 @@ An Annotorious plugin that adds additional drawing tools.
 
 <img src="screenshot.jpg" style="width:540px" alt="A screenshot of the Annotorious Tools plugin, showing ellipse and path annotations." />
 
+> **Note:** This version requires Annotorious 4, which is currently available as a preview.
+> For Annotorious 3, use version `1.6.0` of this plugin.
+
+The plugin works with `@annotorious/image` and `@annotorious/openseadragon`.
+
 ## Installation
 
 ```sh
@@ -23,6 +28,8 @@ Draw ellipses or circles.
 
 Draw a straight line between two points.
 
+Lines are paths with two points. You can edit them in the same way, for example to add more points, or to turn them into a curve.
+
 ### 3. Path
 
 Create polylines made of straight or curved segments.
@@ -36,33 +43,32 @@ Create polylines made of straight or curved segments.
 
 **Editing:**
 
+- **Add points:** Drag the handle that appears between two points.
 - **Delete points:** Press `Del` or `Backspace` while points are selected to remove those points from the path.
 - **Toggle corner/curve:** Click a point to switch between corner and smooth curve (handles will appear when a single point is selected).
 - **Adjust curvature:** Drag the handles to refine the shape.
 - **Sharp corner between curves:** Hold `Alt` while dragging a handle to move it independently.
 - **Re-link handles:** Double-click the point to snap handles back together.
-- **Select multiple points:** Hold `Ctrl` (or `Option` on Mac) while clicking a point to add it to the selection 
+- **Select multiple points:** Hold `Ctrl`, `Shift` (or `Command` on Mac) while clicking a point to add it to the selection.
 
 ## Usage
 
-The plugin works with both Annotorious versions: **Image Annotator** and **OpenSeadragon Annotator**.
-
 ### Image Annotator
 
-```js
-import { createImageAnnotator } from '@annotorious/annotorious';
-import { mountPlugin as mountToolsPlugin } from '@annotorious/plugin-tools';
+```ts
+import { createImageAnnotator } from '@annotorious/image';
+import { Tools } from '@annotorious/plugin-tools';
 
-import '@annotorious/annotorious/annotorious.css';
-import '@annotorious/plugin-tools/annotorious-plugin-tools.css';
+import '@annotorious/image/style.css';
+import '@annotorious/plugin-tools/style.css';
 
-var anno = createImageAnnotator('sample-image', {
+const anno = createImageAnnotator('sample-image', {
   /** Annotorious init options **/
 });
 
-mountToolsPlugin(anno);
+anno.addPlugin(Tools);
 
-// ['rectangle', 'polygon', 'ellipse', 'line', 'path']
+// Includes 'ellipse', 'line' and 'path'
 console.log(anno.listDrawingTools());
 
 anno.setDrawingTool('path');
@@ -70,28 +76,52 @@ anno.setDrawingTool('path');
 
 ### OpenSeadragon Annotator
 
-```js
+```ts
 import OpenSeadragon from 'openseadragon';
-import { createOSDAnnotator } from '@annotorious/openseadragon';
-import { mountPlugin as mountToolsPlugin } from '../src';
+import { createOpenSeadragonAnnotator } from '@annotorious/openseadragon';
+import { Tools } from '@annotorious/plugin-tools';
 
-import '@annotorious/openseadragon/annotorious-openseadragon.css';
-import '@annotorious/plugin-tools/annotorious-plugin-tools.css';
+import '@annotorious/openseadragon/style.css';
+import '@annotorious/plugin-tools/style.css';
 
 const viewer = OpenSeadragon({
   /** OpenSeadragon init options **/
 });
 
-const anno = createOSDAnnotator(viewer, {
+const anno = createOpenSeadragonAnnotator(viewer, {
   /** Annotorious init options **/
 });
 
-mountToolsPlugin(anno);
-
-// ['rectangle', 'polygon', 'ellipse', 'line', 'path']
-console.log(anno.listDrawingTools());
+anno.addPlugin(Tools);
 
 anno.setDrawingTool('path');
 ```
 
+### Removing the plugin
 
+The plugin is destroyed along with the annotator. To remove the tools and editors earlier, call `destroy()`:
+
+```ts
+const tools = anno.addPlugin(Tools);
+
+tools.destroy();
+```
+
+## Migrating from 1.x
+
+- Replace `mountPlugin(anno)` with `anno.addPlugin(Tools)`. The tools are now added to this annotator only. If you have more than one annotator on the page, add the plugin to each.
+- Import the stylesheet from `@annotorious/plugin-tools/style.css`.
+- The `line` tool now creates a `POLYLINE` shape with two points, because Annotorious 4 no longer has a `LINE` shape. With the W3C format, lines are exported as `<path>` instead of `<line>`. Existing `<line>` selectors can still be loaded.
+- If you stored annotations in Annotorious' own format, convert `LINE` shapes to `POLYLINE`:
+
+  ```ts
+  const convertLine = ({ geometry: { points, bounds } }) => ({
+    type: 'POLYLINE',
+    geometry: {
+      points: points.map(point => ({ type: 'CORNER', point })),
+      bounds
+    }
+  });
+  ```
+
+- The package is ESM-only. There is no UMD build anymore.

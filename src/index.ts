@@ -1,1 +1,1 @@
-export * from './mountPlugin';
+export * from './tools';
