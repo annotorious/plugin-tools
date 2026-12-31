@@ -3,6 +3,7 @@ import {
   Circle,
   CircleDot,
   createIcons,
+  LineSquiggle,
   Move,
   Pencil,
   Pentagon,
@@ -22,7 +23,7 @@ export const element = <T extends HTMLElement>(selector: string): T => {
 export const setupControls = (annotator: AnyImageAnnotator) => {
   // Replaces all <i data-lucide="..."> placeholders in the page
   createIcons({
-    icons: { Circle, CircleDot, Move, Pencil, Pentagon, RectangleHorizontal, Slash, Spline }
+    icons: { Circle, CircleDot, LineSquiggle, Move, Pencil, Pentagon, RectangleHorizontal, Slash, Spline }
   });
 
   const tools = element<HTMLDivElement>('#tools');
