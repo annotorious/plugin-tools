@@ -36,16 +36,16 @@
     "*.css"
   ],
   "peerDependencies": {
-    "@annotorious/core": "^4.0.0-preview.2",
-    "@annotorious/core-image": "^4.0.0-preview.2",
+    "@annotorious/core": "^4.0.0-preview.3",
+    "@annotorious/core-image": "^4.0.0-preview.3",
     "@solidjs/web": "^2.0.6",
     "solid-js": "^2.0.6"
   },
   "devDependencies": {
-    "@annotorious/core": "^4.0.0-preview.2",
-    "@annotorious/core-image": "^4.0.0-preview.2",
-    "@annotorious/image": "^4.0.0-preview.2",
-    "@annotorious/openseadragon": "^4.0.0-preview.2",
+    "@annotorious/core": "^4.0.0-preview.3",
+    "@annotorious/core-image": "^4.0.0-preview.3",
+    "@annotorious/image": "^4.0.0-preview.3",
+    "@annotorious/openseadragon": "^4.0.0-preview.3",
     "@solidjs/vite-plugin": "^3.0.1",
     "@solidjs/web": "^2.0.6",
     "jsdom": "^31.3.0",
