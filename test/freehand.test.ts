@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Polyline } from '@annotorious/core-image';
 import { FreehandTool } from '../src/freehand';
-import { strokeToPolyline } from '../src/freehand/freehand-utils';
+import { strokeToFreehand } from '../src/freehand/freehand-utils';
 import { setupTool } from './fixtures';
 
 type Vertex = [number, number];
@@ -28,6 +28,7 @@ describe('freehand tool', () => {
     expect(onStart).toHaveBeenCalledOnce();
     expect(onComplete).toHaveBeenCalledExactlyOnceWith({
       type: 'POLYLINE',
+      editAs: 'freehand',
       geometry: {
         points: [[10, 10], [90, 10]].map(point => ({ type: 'CORNER', point })),
         bounds: { minX: 10, minY: 10, maxX: 90, maxY: 10 }
@@ -104,9 +105,9 @@ describe('freehand tool', () => {
   });
 });
 
-describe('strokeToPolyline', () => {
+describe('strokeToFreehand', () => {
   const getPoints = (stroke: Vertex[], scale = 1) =>
-    strokeToPolyline(stroke, scale).geometry.points.map(p => p.point);
+    strokeToFreehand(stroke, scale).geometry.points.map(p => p.point);
 
   const radius = ([x, y]: Vertex) => Math.hypot(x - 200, y - 200);
 

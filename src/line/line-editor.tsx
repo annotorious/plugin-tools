@@ -8,8 +8,6 @@ import {
 } from '@annotorious/core-image';
 import { moveCorner, movePolyline } from '../path/path-utils';
 
-import './line-editor.css';
-
 const asPolyline = (shape: Shape): Polyline => {
   if (shape.type !== 'POLYLINE')
     throw new Error('Line editor requires a polyline shape');
@@ -49,7 +47,7 @@ export const LineEditor = (props: EditorImplementationProps) => {
           <line class="a9s-inner" style={props.computedStyle} {...coords()} />
 
           <line
-            class="a9s-line-buffer a9s-shape-handle"
+            class="a9s-stroke-buffer a9s-shape-handle"
             onPointerDown={grab('SHAPE')}
             {...coords()} />
 

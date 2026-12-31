@@ -1,9 +1,11 @@
 import type { MountedPlugin } from '@annotorious/core';
 import type { AnyImageAnnotator } from '@annotorious/core-image';
 import { EllipseEditor, EllipseTool } from './ellipse';
-import { FreehandTool } from './freehand';
+import { FreehandEditor, FreehandTool, isFreehand } from './freehand';
 import { isLine, LineEditor, LineTool } from './line';
 import { PathEditor, PathTool } from './path';
+
+import './tools.css';
 
 /**
  * Adds the `ellipse`, `line`, `path` and `freehand` drawing tools, and editors
@@ -17,12 +19,13 @@ export const Tools = (anno: AnyImageAnnotator): MountedPlugin => {
     anno.registerDrawingTool('path', PathTool),
     anno.registerShapeEditor('POLYLINE', PathEditor),
 
-    // Lines are polylines, too. The latest match wins: register after the path editor!
+    // Lines and freehand drawings are polylines, too. The latest match wins:
+    // register their editors after the path editor!
     anno.registerDrawingTool('line', LineTool),
     anno.registerShapeEditor(isLine, LineEditor),
 
-    // Creates polylines, too
-    anno.registerDrawingTool('freehand', FreehandTool, { drawingMode: 'drag' })
+    anno.registerDrawingTool('freehand', FreehandTool, { drawingMode: 'drag' }),
+    anno.registerShapeEditor(isFreehand, FreehandEditor)
   ];
 
   return {

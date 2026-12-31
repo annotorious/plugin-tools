@@ -1,6 +1,0 @@
-/** Invisible, and wider than the line, so that it's easier to grab **/
-.a9s-editor .a9s-line-buffer {
-  pointer-events: stroke;
-  stroke: transparent;
-  stroke-width: 12px;
-}

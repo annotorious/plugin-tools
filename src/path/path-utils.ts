@@ -26,20 +26,25 @@ const updatePointAt = (
 
 const translate = ([x, y]: Vertex, [dx, dy]: Vertex): Vertex => [x + dx, y + dy];
 
-const translatePoint = (pt: PolylinePoint, delta: Vertex): PolylinePoint => ({
+/** Applies a transformation to a point and its handles **/
+const mapPoint = (pt: PolylinePoint, fn: (vertex: Vertex) => Vertex): PolylinePoint => ({
   ...pt,
-  point: translate(pt.point, delta),
-  ...(pt.inHandle ? { inHandle: translate(pt.inHandle, delta) } : {}),
-  ...(pt.outHandle ? { outHandle: translate(pt.outHandle, delta) } : {})
+  point: fn(pt.point),
+  ...(pt.inHandle ? { inHandle: fn(pt.inHandle) } : {}),
+  ...(pt.outHandle ? { outHandle: fn(pt.outHandle) } : {})
 });
+
+/** Applies a transformation to all points of a polyline, and their handles **/
+export const mapPoints = (polyline: Polyline, fn: (vertex: Vertex) => Vertex): Polyline =>
+  updatePoints(polyline, polyline.geometry.points.map(pt => mapPoint(pt, fn)));
 
 /** Moves the entire polyline **/
 export const movePolyline = (polyline: Polyline, delta: Vertex): Polyline =>
-  updatePoints(polyline, polyline.geometry.points.map(pt => translatePoint(pt, delta)));
+  mapPoints(polyline, vertex => translate(vertex, delta));
 
 /** Moves one corner, along with its handles **/
 export const moveCorner = (polyline: Polyline, idx: number, delta: Vertex): Polyline =>
-  updatePointAt(polyline, idx, pt => translatePoint(pt, delta));
+  updatePointAt(polyline, idx, pt => mapPoint(pt, vertex => translate(vertex, delta)));
 
 /**
  * Computes the position of the opposite handle so that both handles are on a
